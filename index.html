@@ -1,1 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grouping Helper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            scroll-behavior: smooth;
+        }
+        .section-card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1.5rem; /* More rounded corners */
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            margin-bottom: 2rem;
+            border: 1px solid #e5e7eb;
+        }
+        .section-card h2 {
+            font-size: 1.75rem; /* Larger headings */
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+        }
+        .rule-tag {
+            background-color: #e0e7ff;
+            color: #3730a3;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.875rem;
+            margin: 0.25rem;
+            border: 1px solid #c7d2fe;
+        }
+        .rule-tag.apart {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+        .rule-tag button {
+            margin-left: 0.75rem;
+            background: none;
+            border: none;
+            color: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .rule-tag button:hover {
+            opacity: 1;
+        }
+        #copy-confirm {
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-700">
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
 
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-5xl font-extrabold text-slate-800">Student Grouping Helper</h1>
+            <p class="mt-3 text-xl text-slate-600">Create balanced, random groups for your class, all on one page.</p>
+        </header>
+
+        <!-- Section 1: Setup -->
+        <section id="setup-section" class="section-card">
+            <h2 class="flex items-center"><span class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white mr-3 text-base">1</span> Grouping Setup</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8">
+                <div class="md:col-span-2">
+                    <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Grouping Title</label>
+                    <input type="text" id="title" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., 5E Biology Project">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="grouping-method" class="block text-sm font-medium text-gray-700 mb-1">Recommended Grouping Strategy</label>
+                    <select id="grouping-method" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="mixed-ability" selected>Balanced Mixed-Ability Groups</option>
+                        <option value="homogeneous">Homogeneous (Same-Ability) Groups</option>
+                        <option value="random">Completely Random Groups</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2" id="group-definition-container">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Define Groups By:</label>
+                    <div class="flex items-center gap-x-6">
+                        <label class="flex items-center"><input type="radio" name="group-by" value="size" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" checked><span class="ml-2 text-sm text-gray-600">Students per Group</span></label>
+                        <label class="flex items-center"><input type="radio" name="group-by" value="total" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"><span class="ml-2 text-sm text-gray-600">Total Number of Groups</span></label>
+                    </div>
+                    <div class="mt-2">
+                         <label for="group-size" id="group-size-label" class="block text-sm font-medium text-gray-700 mb-1">Students per Group</label>
+                         <input type="number" id="group-size" value="3" min="2" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div id="ability-settings-container" class="md:col-span-2 grid grid-cols-1 gap-y-8">
+                     <div>
+                        <label for="ability-levels" class="block text-sm font-medium text-gray-700 mb-1">Number of Ability Levels</label>
+                        <input type="number" id="ability-levels" value="3" min="1" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                     </div>
+                     <div id="ability-level-names" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Ability level name inputs will be generated here -->
+                    </div>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">If students don't divide evenly:</label>
+                    <div class="mt-2 space-y-2">
+                        <label class="flex items-center"><input type="radio" name="remainder-method" value="distribute" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" checked><span class="ml-2 text-sm text-gray-600">Add remaining students to existing groups</span></label>
+                        <label class="flex items-center"><input type="radio" name="remainder-method" value="new-group" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"><span class="ml-2 text-sm text-gray-600">Create a new, smaller group with the remainder</span></label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Student Input -->
+        <section id="student-input-section" class="section-card">
+            <h2 class="flex items-center"><span class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white mr-3 text-base">2</span> Add Students</h2>
+            <p id="student-input-instruction" class="mb-4 -mt-4 text-slate-600">Enter students manually into the boxes below, or use the import button to automatically sort them by marks.</p>
+            <div id="import-button-container" class="mb-6 text-center">
+                 <button id="import-by-marks-btn" class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition-colors">Import & Sort by Marks</button>
+            </div>
+            <div id="ability-student-entry-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Student entry textareas will be generated here -->
+            </div>
+            <div id="random-student-entry-container" class="hidden">
+                 <textarea id="random-student-list" rows="10" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter all student names here, one per line"></textarea>
+            </div>
+            <div class="mt-8 flex flex-wrap justify-center gap-4 border-t pt-6">
+                 <button id="process-students-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Process Student List</button>
+            </div>
+        </section>
+        
+        <!-- Section 3: Manual Settings -->
+        <section id="manual-settings-section" class="section-card">
+            <h2 class="flex items-center"><span class="flex items-center justify-center w-8 h-8 rounded-full bg-gray-400 text-white mr-3 text-base">3</span> Group / Separate Students (Optional)</h2>
+            <div id="manual-settings-content" class="hidden">
+                <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-lg mb-6">
+                    <p class="text-sm text-indigo-800 font-medium">Instructions:</p>
+                    <p class="text-sm text-indigo-700">Select students from the list below, then click a button to create a rule. These rules override the main grouping strategy.</p>
+                </div>
+                
+                <div id="student-selection-container" class="mb-4">
+                    <h3 class="font-semibold mb-2">Student List:</h3>
+                    <div id="student-checkbox-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-2">
+                        <!-- Student checkboxes will be populated here -->
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 py-4 border-t border-b">
+                    <button id="add-force-together-btn" class="bg-green-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-green-600 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed" disabled>Group Selected</button>
+                    <button id="add-force-apart-btn" class="bg-red-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-600 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed" disabled>Separate Selected</button>
+                    <button id="clear-selection-btn" class="text-sm text-gray-600 hover:text-gray-900">Clear Selection</button>
+                </div>
+
+                <div id="rules-display" class="mt-4">
+                    <h3 class="font-semibold mb-2">Current Rules:</h3>
+                    <div id="rules-list" class="flex flex-wrap gap-2">
+                        <p class="text-sm text-gray-500 italic">No rules created yet.</p>
+                    </div>
+                </div>
+            </div>
+             <div id="manual-settings-placeholder" class="text-center text-gray-500">
+                <p>Process a student list in Step 2 to enable this section.</p>
+            </div>
+        </section>
+
+        <!-- Generate Button -->
+        <div class="text-center my-10">
+            <button id="generate-groups-btn" class="bg-green-600 text-white font-extrabold text-xl py-4 px-10 rounded-xl hover:bg-green-700 transition-all transform hover:scale-105 shadow-lg">Generate Groups!</button>
+        </div>
+
+        <!-- Section 4: Results -->
+        <section id="results-section" class="section-card">
+            <h2 id="results-title-heading" class="flex items-center"><span class="flex items-center justify-center w-8 h-8 rounded-full bg-gray-400 text-white mr-3 text-base">4</span> Grouping Results</h2>
+            <div id="results-content" class="hidden">
+                <div class="text-center -mt-8 mb-4">
+                    <h3 id="results-title" class="text-3xl font-bold text-slate-800"></h3>
+                    <p id="results-date" class="mt-1 text-slate-500"></p>
+                </div>
+                <div class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 mb-6 p-2 bg-gray-100 rounded-lg">
+                    <span class="font-medium text-sm">Sort groups by:</span>
+                    <label class="flex items-center text-sm"><input type="radio" name="sort-by" value="alpha" class="h-4 w-4 text-blue-600" checked> <span class="ml-1.5">Alphabetical</span></label>
+                    <label class="flex items-center text-sm"><input type="radio" name="sort-by" value="level" class="h-4 w-4 text-blue-600"> <span class="ml-1.5">Ability Level</span></label>
+                    <label class="flex items-center text-sm"><input type="radio" name="sort-by" value="number" class="h-4 w-4 text-blue-600"> <span class="ml-1.5">Class Number</span></label>
+                </div>
+                <div id="results-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Group cards will be inserted here -->
+                </div>
+                <div class="mt-10 flex flex-wrap gap-4 justify-center items-center">
+                    <button id="export-doc-btn" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors">Export as Word (.doc)</button>
+                    <button id="copy-results-btn" class="bg-slate-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-slate-700 transition-colors">Copy Results</button>
+                    <button id="start-over-btn" class="bg-gray-700 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-800 transition-colors">Start Over</button>
+                    <span id="copy-confirm" class="text-green-600 font-medium opacity-0">Copied!</span>
+                </div>
+            </div>
+            <div id="results-placeholder" class="text-center text-gray-500">
+                <p>Click "Generate Groups!" after adding students to see results here.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Marks Import Modal -->
+    <div id="marks-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-lg w-full">
+            <h3 class="text-2xl font-bold text-slate-800 mb-4">Import & Sort by Marks</h3>
+            <p class="text-slate-600 mb-4">Paste your student list from a spreadsheet. Each line should contain the student's name, followed by their mark, separated by a comma or a tab.</p>
+            <p class="text-sm text-slate-500 mb-4">Example: <br><code>John Doe, 85</code><br><code>Jane Smith	92</code></p>
+            <textarea id="marks-data-input" rows="10" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="Paste data here..."></textarea>
+            <div class="mt-6 flex justify-end gap-4">
+                <button id="cancel-marks-import-btn" class="bg-gray-200 text-gray-800 font-bold py-2 px-5 rounded-lg hover:bg-gray-300">Cancel</button>
+                <button id="process-marks-data-btn" class="bg-indigo-600 text-white font-bold py-2 px-5 rounded-lg hover:bg-indigo-700">Process Marks</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM ELEMENTS ---
+        const groupingMethodSelect = document.getElementById('grouping-method');
+        const abilitySettingsContainer = document.getElementById('ability-settings-container');
+        const abilityLevelsInput = document.getElementById('ability-levels');
+        const abilityLevelNamesContainer = document.getElementById('ability-level-names');
+        const studentInputInstruction = document.getElementById('student-input-instruction');
+        const abilityStudentEntryContainer = document.getElementById('ability-student-entry-container');
+        const randomStudentEntryContainer = document.getElementById('random-student-entry-container');
+        const processStudentsBtn = document.getElementById('process-students-btn');
+        
+        const manualSettingsSection = document.getElementById('manual-settings-section');
+        const manualSettingsContent = document.getElementById('manual-settings-content');
+        const manualSettingsPlaceholder = document.getElementById('manual-settings-placeholder');
+        const studentCheckboxList = document.getElementById('student-checkbox-list');
+        const addForceTogetherBtn = document.getElementById('add-force-together-btn');
+        const addForceApartBtn = document.getElementById('add-force-apart-btn');
+        const clearSelectionBtn = document.getElementById('clear-selection-btn');
+        const rulesList = document.getElementById('rules-list');
+
+        const generateGroupsBtn = document.getElementById('generate-groups-btn');
+        
+        const resultsSection = document.getElementById('results-section');
+        const resultsContent = document.getElementById('results-content');
+        const resultsPlaceholder = document.getElementById('results-placeholder');
+        const resultsContainer = document.getElementById('results-container');
+        const copyResultsBtn = document.getElementById('copy-results-btn');
+        const copyConfirm = document.getElementById('copy-confirm');
+
+        // Modal elements
+        const marksModal = document.getElementById('marks-modal');
+        const importButtonContainer = document.getElementById('import-button-container');
+        const importByMarksBtn = document.getElementById('import-by-marks-btn');
+        const cancelMarksImportBtn = document.getElementById('cancel-marks-import-btn');
+        const processMarksDataBtn = document.getElementById('process-marks-data-btn');
+        const marksDataInput = document.getElementById('marks-data-input');
+
+        // --- APP STATE ---
+        let appState = {
+            title: '',
+            groupSize: 3,
+            abilityLevels: [],
+            groupingMethod: 'mixed-ability',
+            remainderMethod: 'distribute',
+            students: [],
+            forceTogether: [],
+            forceApart: [],
+            groups: []
+        };
+        
+        // --- SETUP LOGIC ---
+        function updateAbilityLevelInputs() {
+            const count = parseInt(abilityLevelsInput.value) || 1;
+            abilityLevelNamesContainer.innerHTML = '';
+            abilityStudentEntryContainer.innerHTML = '';
+
+            for (let i = 1; i <= count; i++) {
+                const nameDiv = document.createElement('div');
+                nameDiv.innerHTML = `<label for="level-name-${i}" class="block text-sm font-medium text-gray-700 mb-1">Level ${i} Name (optional)</label>
+                    <input type="text" id="level-name-${i}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., High-Achieving">`;
+                abilityLevelNamesContainer.appendChild(nameDiv);
+
+                const entryDiv = document.createElement('div');
+                entryDiv.innerHTML = `<label for="student-list-${i}" class="block text-sm font-semibold text-gray-800 mb-2">Students for Level ${i}</label>
+                    <textarea id="student-list-${i}" rows="8" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="One student name per line"></textarea>`;
+                abilityStudentEntryContainer.appendChild(entryDiv);
+            }
+        }
+
+        function handleGroupingStrategyChange() {
+            const strategy = groupingMethodSelect.value;
+            const isRandom = strategy === 'random';
+            abilitySettingsContainer.classList.toggle('hidden', isRandom);
+            abilityStudentEntryContainer.classList.toggle('hidden', isRandom);
+            randomStudentEntryContainer.classList.toggle('hidden', !isRandom);
+            importButtonContainer.classList.toggle('hidden', isRandom);
+            studentInputInstruction.textContent = isRandom ? "Enter all student names into the box below, one per line." : "Enter one student name per line into the appropriate ability level box.";
+            if (!isRandom) updateAbilityLevelInputs();
+        }
+
+        function handleGroupByChange() {
+            const groupBy = document.querySelector('input[name="group-by"]:checked').value;
+            const label = document.getElementById('group-size-label');
+            const input = document.getElementById('group-size');
+            if(groupBy === 'size') {
+                label.textContent = "Students per Group";
+                input.min = "2";
+            } else {
+                label.textContent = "Total Number of Groups";
+                input.min = "1";
+            }
+        }
+
+        groupingMethodSelect.addEventListener('change', handleGroupingStrategyChange);
+        abilityLevelsInput.addEventListener('input', updateAbilityLevelInputs);
+        document.querySelectorAll('input[name="group-by"]').forEach(radio => radio.addEventListener('change', handleGroupByChange));
+        
+        // --- STUDENT PROCESSING & MARKS IMPORT ---
+        importByMarksBtn.addEventListener('click', () => marksModal.classList.remove('hidden'));
+        cancelMarksImportBtn.addEventListener('click', () => marksModal.classList.add('hidden'));
+
+        processMarksDataBtn.addEventListener('click', () => {
+            const rawData = marksDataInput.value.trim();
+            const lines = rawData.split('\n');
+            let studentsWithMarks = [];
+
+            lines.forEach(line => {
+                const parts = line.split(/[\t,]/);
+                if (parts.length >= 2) {
+                    const name = parts.slice(0, -1).join(' ').trim();
+                    const mark = parseFloat(parts[parts.length - 1].trim());
+                    if (name && !isNaN(mark)) {
+                        studentsWithMarks.push({ name, mark });
+                    }
+                }
+            });
+
+            if (studentsWithMarks.length === 0) {
+                alert("No valid student data found. Please ensure the format is 'Name, Mark' or 'Name\tMark'.");
+                return;
+            }
+
+            studentsWithMarks.sort((a, b) => b.mark - a.mark);
+
+            const numLevels = parseInt(abilityLevelsInput.value, 10);
+            const totalStudents = studentsWithMarks.length;
+            const baseSize = Math.floor(totalStudents / numLevels);
+            const remainder = totalStudents % numLevels;
+
+            let studentIndex = 0;
+            for (let i = 0; i < numLevels; i++) {
+                const levelSize = baseSize + (i < remainder ? 1 : 0);
+                const levelStudents = studentsWithMarks.slice(studentIndex, studentIndex + levelSize);
+                const textarea = document.getElementById(`student-list-${i + 1}`);
+                if (textarea) {
+                    textarea.value = levelStudents.map(s => s.name).join('\n');
+                }
+                studentIndex += levelSize;
+            }
+
+            marksModal.classList.add('hidden');
+            marksDataInput.value = '';
+        });
+
+        processStudentsBtn.addEventListener('click', () => {
+            appState.abilityLevels = [];
+            appState.students = [];
+            let studentIdCounter = 1;
+            const strategy = groupingMethodSelect.value;
+
+            if(strategy === 'random') {
+                const studentList = document.getElementById('random-student-list').value.trim().split('\n');
+                studentList.forEach(name => {
+                    const trimmedName = name.trim();
+                    if(trimmedName) appState.students.push({ id: studentIdCounter++, name: trimmedName, ability: "N/A" });
+                });
+            } else {
+                const levelCount = parseInt(abilityLevelsInput.value);
+                for(let i=1; i<=levelCount; i++) {
+                    const levelName = document.getElementById(`level-name-${i}`).value || `Level ${i}`;
+                    const studentList = document.getElementById(`student-list-${i}`).value.trim().split('\n');
+                    studentList.forEach(name => {
+                        const trimmedName = name.trim();
+                        if(trimmedName) appState.students.push({ id: studentIdCounter++, name: trimmedName, ability: levelName });
+                    });
+                }
+            }
+             appState.abilityLevels = [...new Set(appState.students.map(s => s.ability))].map(name => ({name}));
+
+
+            if (appState.students.length > 0) {
+                populateStudentCheckboxes();
+                manualSettingsContent.classList.remove('hidden');
+                manualSettingsPlaceholder.classList.add('hidden');
+                manualSettingsSection.querySelector('h2 span').classList.replace('bg-gray-400', 'bg-blue-600');
+            } else {
+                manualSettingsContent.classList.add('hidden');
+                manualSettingsPlaceholder.classList.remove('hidden');
+                manualSettingsSection.querySelector('h2 span').classList.replace('bg-blue-600', 'bg-gray-400');
+                alert("Please enter at least one student name.");
+            }
+        });
+
+        // --- RULE ENGINE LOGIC ---
+        function populateStudentCheckboxes() {
+            studentCheckboxList.innerHTML = '';
+            appState.students.forEach(student => {
+                const div = document.createElement('div');
+                div.innerHTML = `<label class="flex items-center p-2 rounded-md hover:bg-gray-100 transition-colors">
+                        <input type="checkbox" value="${student.name}" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 student-checkbox">
+                        <span class="ml-2 text-sm text-gray-700">${student.name}</span>
+                    </label>`;
+                studentCheckboxList.appendChild(div);
+            });
+            studentCheckboxList.addEventListener('change', updateRuleButtons);
+        }
+
+        function updateRuleButtons() {
+            const selectedCount = studentCheckboxList.querySelectorAll('input:checked').length;
+            addForceTogetherBtn.disabled = selectedCount < 2;
+            addForceApartBtn.disabled = selectedCount < 2;
+        }
+
+        clearSelectionBtn.addEventListener('click', () => {
+            studentCheckboxList.querySelectorAll('input:checked').forEach(cb => cb.checked = false);
+            updateRuleButtons();
+        });
+
+        function addRule(type) {
+            const selected = Array.from(studentCheckboxList.querySelectorAll('input:checked')).map(cb => cb.value);
+            if(selected.length < 2) return;
+            if(type === 'together') appState.forceTogether.push(selected);
+            if(type === 'apart') appState.forceApart.push(selected);
+            renderRules();
+            clearSelectionBtn.click();
+        }
+
+        addForceTogetherBtn.addEventListener('click', () => addRule('together'));
+        addForceApartBtn.addEventListener('click', () => addRule('apart'));
+        
+        function renderRules() {
+            rulesList.innerHTML = '';
+            if(appState.forceTogether.length === 0 && appState.forceApart.length === 0) {
+                 rulesList.innerHTML = '<p class="text-sm text-gray-500 italic">No rules created yet.</p>';
+                 return;
+            }
+            appState.forceTogether.forEach((group, index) => {
+                rulesList.innerHTML += `<div class="rule-tag"><span><strong>Group:</strong> ${group.join(', ')}</span><button data-type="together" data-index="${index}">&times;</button></div>`;
+            });
+            appState.forceApart.forEach((group, index) => {
+                rulesList.innerHTML += `<div class="rule-tag apart"><span><strong>Separate:</strong> ${group.join(', ')}</span><button data-type="apart" data-index="${index}">&times;</button></div>`;
+            });
+            rulesList.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const {type, index} = e.target.dataset;
+                    if(type === 'together') appState.forceTogether.splice(index, 1);
+                    if(type === 'apart') appState.forceApart.splice(index, 1);
+                    renderRules();
+                });
+            });
+        }
+        
+        // --- GENERATION & RESULTS ---
+        generateGroupsBtn.addEventListener('click', () => {
+            if (appState.students.length === 0) {
+                alert("Please process a student list first (Step 2).");
+                return;
+            }
+            
+            appState.title = document.getElementById('title').value || "Untitled Grouping";
+            appState.remainderMethod = document.querySelector('input[name="remainder-method"]:checked').value;
+            const groupBy = document.querySelector('input[name="group-by"]:checked').value;
+            const groupValue = parseInt(document.getElementById('group-size').value);
+
+            let groupSize;
+            if (groupBy === 'size') {
+                groupSize = groupValue;
+            } else { // 'total'
+                if (groupValue > appState.students.length) { alert("Number of groups cannot be greater than the number of students."); return; }
+                groupSize = Math.floor(appState.students.length / groupValue);
+            }
+            if (appState.students.length < groupSize || groupSize < 1) { alert(`Cannot make groups of size ${groupSize} with ${appState.students.length} students.`); return; }
+            appState.groupSize = groupSize;
+            generateGroups();
+            displayResults();
+            resultsContent.classList.remove('hidden');
+            resultsPlaceholder.classList.add('hidden');
+            resultsSection.querySelector('h2 span').classList.replace('bg-gray-400', 'bg-blue-600');
+        });
+        
+        document.querySelectorAll('input[name="sort-by"]').forEach(radio => radio.addEventListener('change', displayResults));
+
+        // --- GROUPING LOGIC ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generateGroups() {
+            let students = [...appState.students];
+            let groups = [];
+            appState.forceTogether.forEach(ruleGroup => {
+                let newGroup = ruleGroup.map(name => {
+                    const studentIndex = students.findIndex(s => s.name === name);
+                    if(studentIndex > -1) return students.splice(studentIndex, 1)[0];
+                }).filter(Boolean);
+                if(newGroup.length > 0) groups.push(newGroup);
+            });
+            const method = groupingMethodSelect.value;
+            if (method === 'mixed-ability' || method === 'random') groupMixedOrRandom(students, groups, method === 'mixed-ability');
+            else if (method === 'homogeneous') groupHomogeneous(students, groups);
+            appState.groups = groups;
+        }
+
+        const isApartViolation = (student, group) => {
+            if (!group || group.length === 0) return false;
+            return appState.forceApart.some(rule => rule.includes(student.name) && group.some(member => rule.includes(member.name)));
+        };
+        
+        function groupMixedOrRandom(students, groups, useAbility) {
+            let studentPool = shuffleArray(students);
+            if (studentPool.length === 0 && groups.every(g => g.length > 0)) return;
+
+            // Calculate total number of groups needed
+            let numTotalStudents = appState.students.length;
+            let numGroups = Math.floor(numTotalStudents / appState.groupSize);
+            const remainder = numTotalStudents % appState.groupSize;
+
+            if (appState.remainderMethod === 'new-group' && remainder > 0 && document.querySelector('input[name="group-by"]:checked').value === 'size') {
+                 numGroups++;
+            }
+            
+            // Pre-fill existing force-together groups up to the standard size
+            groups.forEach(group => {
+                while(group.length < appState.groupSize && studentPool.length > 0) {
+                     let foundIndex = studentPool.findIndex(s => !isApartViolation(s, group));
+                     if (foundIndex !== -1) {
+                         group.push(studentPool.splice(foundIndex, 1)[0]);
+                     } else {
+                         break; // No valid student found to add
+                     }
+                }
+            });
+
+            // Create new empty groups
+            let newGroups = Array.from({length: Math.max(0, numGroups - groups.length)}, () => []);
+            let allGroups = [...groups, ...newGroups];
+            if (allGroups.length === 0 && studentPool.length > 0) allGroups.push([]);
+
+            // Distribute remaining students intelligently
+            while(studentPool.length > 0) {
+                 let student = studentPool.shift();
+                 let bestGroupIndex = -1;
+                 let minScore = Infinity;
+
+                 for (let i = 0; i < allGroups.length; i++) {
+                    const group = allGroups[i];
+                    
+                    // --- Scoring criteria to find the best group ---
+                    // 1. Rule violation check (instant disqualification)
+                    if (isApartViolation(student, group)) continue;
+
+                    // 2. Group capacity check
+                    const groupFinalSize = appState.groupSize + (appState.remainderMethod === 'distribute' && remainder > i ? 1 : 0);
+                    if (group.length >= groupFinalSize) continue;
+
+                    // 3. Calculate score (lower is better)
+                    let score = 0;
+                    // Heavily penalize for ability imbalance
+                    if(useAbility) {
+                        const abilityCount = group.filter(s => s.ability === student.ability).length;
+                        score += abilityCount * 100;
+                    }
+                    // Prioritize filling smaller groups first
+                    score += group.length;
+
+                    if (score < minScore) {
+                        minScore = score;
+                        bestGroupIndex = i;
+                    }
+                 }
+
+                 if (bestGroupIndex !== -1) {
+                    allGroups[bestGroupIndex].push(student);
+                 } else {
+                    // Fallback: If no group is suitable (highly unlikely), create a new one
+                    allGroups.push([student]);
+                 }
+            }
+            groups.splice(0, groups.length, ...allGroups.filter(g => g.length > 0));
+        }
+
+        function groupHomogeneous(students, groups) {
+            const abilityOrder = appState.abilityLevels.map(l => l.name);
+            abilityOrder.forEach(level => {
+                 let studentPool = shuffleArray(students.filter(s => s.ability === level));
+                 if (studentPool.length === 0) return;
+
+                // Calculate the optimal number of groups for this level to ensure balance
+                let numGroupsForLevel = Math.round(studentPool.length / appState.groupSize);
+                if (numGroupsForLevel === 0 && studentPool.length > 0) {
+                    numGroupsForLevel = 1; // Must have at least one group
+                }
+
+                const levelGroups = Array.from({ length: numGroupsForLevel }, () => []);
+
+                // Distribute students evenly (round-robin) into the new groups for this level
+                studentPool.forEach((student, index) => {
+                    levelGroups[index % numGroupsForLevel].push(student);
+                });
+
+                groups.push(...levelGroups);
+            });
+        }
+        
+        // --- DISPLAY & EXPORT ---
+        function displayResults() {
+            if (appState.groups.length === 0) return;
+            document.getElementById('results-title').textContent = appState.title;
+            document.getElementById('results-date').textContent = `Generated on: ${new Date().toLocaleDateString()}`;
+            resultsContainer.innerHTML = '';
+            
+            const sortBy = document.querySelector('input[name="sort-by"]:checked').value;
+            const abilityOrder = appState.abilityLevels.map(l => l.name);
+            const extractClassNumber = name => parseInt((name.match(/\((\d+)\)/) || [])[1] || 9999, 10);
+
+            appState.groups.forEach((group, index) => {
+                const sortedGroup = [...group].sort((a, b) => {
+                    if (sortBy === 'level') return abilityOrder.indexOf(a.ability) - abilityOrder.indexOf(b.ability);
+                    if (sortBy === 'number') return extractClassNumber(a.name) - extractClassNumber(b.name);
+                    return a.name.localeCompare(b.name);
+                });
+
+                let studentsHtml = sortedGroup.map(student => `<li class="flex justify-between items-center py-2 border-b last:border-b-0">
+                        <span>${student.name}</span><span class="text-xs font-medium px-2 py-1 rounded-full bg-slate-200 text-slate-800">${student.ability}</span></li>`).join('');
+                resultsContainer.innerHTML += `<div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                    <h3 class="font-bold text-lg mb-2 text-slate-700">Group ${index + 1}</h3>
+                    <ul class="list-none m-0 p-0">${studentsHtml}</ul></div>`;
+            });
+        }
+
+        function getResultsAsText() {
+            let text = `${appState.title}\nGenerated on: ${new Date().toLocaleDateString()}\n\n`;
+            appState.groups.forEach((group, index) => {
+                const names = group.map(s => s.name).join(', ');
+                text += `Group ${index + 1}: ${names}\n`;
+            });
+            return text;
+        }
+
+        copyResultsBtn.addEventListener('click', () => {
+            const textToCopy = getResultsAsText();
+            const textArea = document.createElement('textarea');
+            textArea.value = textToCopy;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            copyConfirm.classList.remove('opacity-0');
+            setTimeout(() => copyConfirm.classList.add('opacity-0'), 2000);
+        });
+
+        document.getElementById('export-doc-btn').addEventListener('click', () => {
+            let content = `<h1>${appState.title}</h1><p>Date: ${new Date().toLocaleDateString()}</p><hr/>`;
+            appState.groups.forEach((group, index) => {
+                content += `<p><b>Group ${index + 1}:</b> ${group.map(s => s.name).join(', ')}</p>`;
+            });
+            const blob = new Blob([`<html><head><meta charset='utf-8'></head><body>${content}</body></html>`], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${(appState.title || "student_groups").replace(/\s+/g, '_')}.doc`;
+            link.click();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('start-over-btn').addEventListener('click', () => {
+             if (confirm("Are you sure you want to start over? This will clear all data and reset the page.")) {
+                window.location.reload();
+            }
+        });
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            updateAbilityLevelInputs();
+            handleGroupingStrategyChange();
+            handleGroupByChange();
+        };
+    </script>
+</body>
+</html>
